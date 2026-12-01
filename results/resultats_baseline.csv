@@ -1,0 +1,2 @@
+ 20261127-121935,[command] python run_expid.py --config config/DIN_microlens_mmctr_tuner_config_01 --expid DIN_MicroLens_1M_x2_001_bb2da5f7 --gpu -1,[exp_id] DIN_MicroLens_1M_x2_001_bb2da5f7,[dataset_id] MicroLens_1M_x2,[train] N.A.,[val] AUC: 0.593994 - logloss: 0.532585
+ 20261127-135955,[command] python run_expid.py --config config/DIN_microlens_mmctr_tuner_config_01 --expid DIN_MicroLens_1M_x2_001_38112b51 --gpu -1,[exp_id] DIN_MicroLens_1M_x2_001_38112b51,[dataset_id] MicroLens_1M_x2,[train] N.A.,[val] AUC: 0.641561 - logloss: 0.511598
