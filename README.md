@@ -91,13 +91,6 @@ s'est déclenché à l'époque 8 pour l'essai A et à l'époque 10 pour l'essai 
 | B | 50 % | d'origine | Colab (T4) | 0.735762 | 0.442191 |
 | **C (final)** | **100 %** | **PCA (Task 1)** | **Kaggle (T4)** | **0.767062** | **0.421987** |
 
-### Score officiel Codabench
-
-| Dernier score officiel | AUC_Task1&2 |
-|---|---|
-| `prediction.zip` (DIN + embeddings PCA, 80 000 lignes d'entraînement, test complet de 343 025 lignes) | **0.6124** |
-
-Ce score est cohérent avec l'AUC de validation de cette version (0.619).
 
 ### Évolution avec la quantité de données (embeddings PCA)
 
