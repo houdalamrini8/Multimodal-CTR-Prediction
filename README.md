@@ -91,12 +91,6 @@ s'est déclenché à l'époque 8 pour l'essai A et à l'époque 10 pour l'essai 
 | B | 50 % | d'origine | Colab (T4) | 0.735762 | 0.442191 |
 | **C (final)** | **100 %** | **PCA (Task 1)** | **Kaggle (T4)** | **0.767062** | **0.421987** |
 
-### Score officiel Codabench
-
-| Soumission | AUC_Task1&2 |
-|---|---|
-| `prediction_C_100pct.zip` (essai C : DIN + embeddings PCA, 100 % du train, test complet de 343 025 lignes) | **[À COMPLÉTER]** |
-
 ### Évolution avec la quantité de données (embeddings PCA)
 
 | Lignes d'entraînement | AUC validation |
