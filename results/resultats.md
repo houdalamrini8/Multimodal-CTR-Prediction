@@ -12,7 +12,6 @@ Une seule exécution par essai.
 Arrêt anticipé : époque 8 (essai A), époque 10 (essai C), meilleur modèle rechargé.
 L'écart A − B (+0.0013) est trop faible pour conclure (une seule exécution par essai).
 
-**Score Codabench (AUC_Task1&2), essai C, test complet de 343 025 lignes : [À COMPLÉTER]**
 
 ## Évolution avec la quantité de données (embeddings PCA)
 
