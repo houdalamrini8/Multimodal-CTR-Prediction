@@ -1,0 +1,3 @@
+ 20261206-052000,[dataset_id] MicroLens_1M_x2,[embeddings] PCA,[train] 50 pourcent,[val] AUC: 0.737070 - logloss: 0.439714
+ 20261206-062000,[dataset_id] MicroLens_1M_x2,[embeddings] origine,[train] 50 pourcent,[val] AUC: 0.735762 - logloss: 0.442191
+ 20261206-165400,[dataset_id] MicroLens_1M_x2,[embeddings] PCA,[train] 100 pourcent,[val] AUC: 0.767062 - logloss: 0.421987
