@@ -10,6 +10,8 @@ Projet réalisé pour le challenge **Multimodal CTR Prediction** de l'atelier
 **Auteur :** LAMRINI Houda
 **Username Codabench :** houdalamrini
 
+![Résumé graphique](results/graphical_abstract.png)
+
 ---
 
 ## 1. Objectif
@@ -146,7 +148,8 @@ Tout le pipeline est dans le notebook **`mmctr_colab.ipynb`** (Google Colab, GPU
 | `src/` | Code du modèle DIN et du chargement des données (baseline) |
 | `run_param_tuner.py`, `run_expid.py`, `prediction.py` | Entraînement et prédiction (baseline) |
 | `make_small.py`, `make_embeddings.py` | Scripts locaux des premières versions (CPU), équivalents aux cellules 5 et 7 du notebook |
-| `results/` | Résultats chiffrés (`resultats.md`) |
+| `results/` | Résumé graphique (`graphical_abstract.png`) et résultats chiffrés (`resultats.md`, `resultats.csv`) |
+| `DIN_microlens_mmctr_tuner_config_01.csv` | Journal des essais A et B (AUC et logloss de validation) |
 
 ## 8. Pistes d'amélioration
 
