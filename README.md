@@ -43,10 +43,10 @@ environ 1 million d'utilisateurs et 90 000 vidéos.
 Les données ne sont **pas** incluses dans ce dépôt (taille). Elles se téléchargent depuis la
 page Codabench de la compétition.
 
-**Échantillon utilisé pour cette version :** environ **50 % du train** (≈ 3,1 millions de lignes)
-et environ **un tiers de la validation** (≈ 114 000 lignes). Les blocs de 2 000 lignes sont pris
-régulièrement sur **tout le fichier** (et non seulement au début). Le test reste **complet**
-(343 025 lignes).
+**Échantillon utilisé pour la version finale (essai C) :** **100 % du train** (6 155 540 lignes) et
+environ **un tiers de la validation** (114 000 lignes). Les blocs de 2 000 lignes sont pris
+régulièrement sur **tout le fichier**. Le test reste **complet** (343 025 lignes). Les essais
+intermédiaires A et B ont utilisé 50 % du train (3 078 000 lignes) avec la même validation.
 
 ## 3. Méthode
 
@@ -76,46 +76,64 @@ l'historique de l'utilisateur, puis perceptron multicouche.
 | `learning_rate` | 1e-3 |
 | `batch_size` | 8192 |
 | Époques | maximum 10, arrêt anticipé (patience de 3) sur l'AUC de validation |
-| Matériel | GPU (Google Colab) |
+| Matériel | GPU Tesla T4 (Google Colab pour A et B, Kaggle pour C) |
 
 Dropout et régularisation ont été augmentés pour limiter le surapprentissage. L'arrêt anticipé
-s'est déclenché à l'époque 8 pour l'essai A ; le meilleur modèle est rechargé pour l'évaluation.
+s'est déclenché à l'époque 8 pour l'essai A et à l'époque 10 pour l'essai C ; le meilleur modèle est rechargé pour l'évaluation.
 
 ## 4. Résultats
 
-### AUC de validation (même échantillon, même validation pour les deux essais)
+### AUC de validation (même validation de 114 000 lignes pour les trois essais)
 
-| Essai | Embeddings | AUC validation | logloss |
-|---|---|---|---|
-| **A** | **PCA (Task 1)** | **0.737070** | 0.439714 |
-| B | d'origine | 0.735762 | 0.442191 |
+| Essai | Part du train | Embeddings | Plateforme | AUC validation | logloss |
+|---|---|---|---|---|---|
+| A | 50 % | PCA (Task 1) | Colab (T4) | 0.737070 | 0.439714 |
+| B | 50 % | d'origine | Colab (T4) | 0.735762 | 0.442191 |
+| **C (final)** | **100 %** | **PCA (Task 1)** | **Kaggle (T4)** | **0.767062** | **0.421987** |
 
 ### Score officiel Codabench
 
 | Soumission | AUC_Task1&2 |
 |---|---|
-| `prediction.zip` (essai A : DIN + embeddings PCA, test complet de 343 025 lignes) | **[À COMPLÉTER]** |
+| `prediction_C_100pct.zip` (essai C : DIN + embeddings PCA, 100 % du train, test complet de 343 025 lignes) | **[À COMPLÉTER]** |
 
-### Évolution avec la quantité de données (premières versions, CPU)
+### Évolution avec la quantité de données (embeddings PCA)
 
-| Lignes d'entraînement | Embeddings | AUC validation |
-|---|---|---|
-| 80 000 | PCA | 0.619038 |
-| ≈ 300 000 (5 %) | PCA | 0.662024 |
-| ≈ 3,1 M (≈ 50 %, GPU) | PCA | 0.737070 |
+| Lignes d'entraînement | AUC validation |
+|---|---|
+| 80 000 (premières versions, CPU) | 0.619038 |
+| 3 078 000 (50 %, GPU) | 0.737070 |
+| 6 155 540 (100 %, GPU) | 0.767062 |
 
-Ces valeurs ne sont pas strictement comparables : la taille de la validation change d'un essai à l'autre.
+Les premières versions utilisaient une validation plus petite : la comparaison avec elles n'est qu'indicative.
+
+### Historique complet des essais
+
+| Étape | Données et matériel | Embeddings / modèle | Résultat (AUC validation) |
+|---|---|---|---|
+| 1. Premières versions (PC, sans GPU) | 80 000 lignes de train, début du fichier | DIN, embeddings d'origine | 0.611820 |
+| | idem | DIN, embeddings PCA (Task 1) | 0.619038 (score Codabench de cette version : 0.6124) |
+| | idem | DIN + couche Transformer (non retenue) | 0.523257 |
+| 2. Colab sans GPU | ≈ 300 000 lignes (5 % du train) | DIN, embeddings PCA | 0.662024 |
+| | 20 % du train | DIN, embeddings PCA | entraînement interrompu (session Colab perdue après plusieurs heures) |
+| 3. Colab avec GPU T4 (essais A et B) | 50 % du train (3 078 000 lignes) | A : PCA ; B : d'origine | A : 0.737070 ; B : 0.735762 |
+| 4. Kaggle avec GPU T4 (essai C, final) | 100 % du train (6 155 540 lignes) | PCA | **0.767062** |
+
+Les premières versions utilisaient une validation plus petite : leur comparaison avec A, B et C n'est qu'indicative.
+
+### Fichier soumis sur Codabench
+
+Le fichier envoyé est `prediction.zip` (essai C), contenant `prediction.csv` avec l'en-tête `ID,Task1&2` et 343 025 lignes de données.
 
 ## 5. Analyse et limites
 
 - **Effet de la quantité de données.** C'est le facteur le plus net : l'AUC de validation passe
-  de 0.62 à 0.74 quand l'entraînement passe de 80 000 lignes à environ 3,1 millions.
-- **Effet de la Task 1.** Les embeddings PCA donnent 0.7371 contre 0.7358 pour les embeddings
-  d'origine (+0.0013, logloss un peu meilleur). Chaque essai n'a été exécuté **qu'une fois** :
-  cet écart est trop petit pour conclure à une supériorité. On peut seulement dire que la PCA
-  fait au moins aussi bien.
-- **Données.** Environ la moitié du train seulement a été utilisée (limite de mémoire de Colab) ;
-  utiliser tout le train pourrait améliorer le score, sans garantie.
+  de 0.62 (80 000 lignes) à 0.737 (50 % du train) puis 0.767 (100 % du train). Entre ces
+  versions, le matériel (GPU) et les réglages (dropout, régularisation) ont aussi changé : la
+  quantité de données n'est donc pas la seule cause.
+- **Effet de la Task 1.** À 50 % du train, les embeddings PCA donnent 0.7371 contre 0.7358 pour
+  les embeddings d'origine (+0.0013). Chaque essai n'a été exécuté **qu'une fois** : cet écart
+  est trop petit pour conclure. L'essai B n'a pas été refait à 100 %.
 - **Validation.** Seul un tiers de la validation a été utilisé.
 - **Test complet.** La prédiction finale couvre l'intégralité du test (343 025 lignes).
 - **Respect des règles du challenge.** Aucune donnée externe, un seul réseau de neurones, pas
@@ -124,37 +142,35 @@ Ces valeurs ne sont pas strictement comparables : la taille de la validation cha
 
 ## 6. Reproduction
 
-Tout le pipeline est dans le notebook **`mmctr_colab.ipynb`** (Google Colab, GPU T4 recommandé).
+Deux notebooks contiennent le pipeline complet, avec leurs sorties :
 
-1. Placer les 5 fichiers `.parquet` du challenge dans `Mon Drive/mmctr_data/`.
-2. Activer le GPU : *Exécution* → *Modifier le type d'exécution* → T4.
-3. Exécuter les cellules dans l'ordre :
-   - 1 à 4 : Drive, GPU et choix de la part des données (`PART_TRAIN`), code du challenge, copie des données ;
-   - 5 : création de l'échantillon ;
-   - 6 : réglages du modèle ;
-   - 7 : **Task 1** (embeddings PCA) ;
-   - 8 : **Task 2** (entraînement du DIN) ;
-   - 9 : sauvegarde sur Drive ;
-   - 10 et 11 : prédiction sur le test complet et création de `prediction.zip` (en-tête `ID,Task1&2`) ;
-   - 12 (facultatif) : essai B avec les embeddings d'origine.
-4. Envoyer `prediction.zip` sur Codabench (*My Submissions*, phase *Never-End Research Phase #2*).
+- **`mmctr_kaggle_100pct.ipynb`** : essai C (final), 100 % du train, Kaggle avec GPU.
+- **`mmctr_colab.ipynb`** : essais A et B, 50 % du train, Google Colab avec GPU T4.
+
+Étapes (identiques dans les deux) :
+
+1. Mettre les 5 fichiers `.parquet` du challenge sur Drive (Colab : `mmctr_data/`) ou dans un Dataset Kaggle.
+2. Activer le GPU, puis exécuter les cellules dans l'ordre : GPU et part des données, code du
+   challenge, échantillon, réglages, **Task 1** (embeddings PCA), **Task 2** (entraînement du DIN),
+   prédiction sur le test complet, création de `prediction.zip` (en-tête `ID,Task1&2`).
+3. Envoyer `prediction.zip` sur Codabench (*My Submissions*, phase *Never-End Research Phase #2*).
 
 ## 7. Contenu du dépôt
 
 | Élément | Rôle |
 |---|---|
-| `mmctr_colab.ipynb` | Pipeline complet de cette version (échantillon, Task 1, Task 2, prédiction) |
-| `config/` | Configuration du modèle et des données |
-| `src/` | Code du modèle DIN et du chargement des données (baseline) |
+| `mmctr_kaggle_100pct.ipynb` | Essai C (final) : 100 % du train, résultats affichés |
+| `mmctr_colab.ipynb` | Essais A et B : 50 % du train, résultats affichés |
+| `config/`, `src/` | Configuration du modèle et code DIN (baseline) |
 | `run_param_tuner.py`, `run_expid.py`, `prediction.py` | Entraînement et prédiction (baseline) |
-| `make_small.py`, `make_embeddings.py` | Scripts locaux des premières versions (CPU), équivalents aux cellules 5 et 7 du notebook |
+| `make_small.py`, `make_embeddings.py` | Scripts locaux des premières versions (CPU), équivalents aux cellules d'échantillonnage et de Task 1 des notebooks |
 | `results/` | Résumé graphique (`graphical_abstract.png`) et résultats chiffrés (`resultats.md`, `resultats.csv`) |
-| `DIN_microlens_mmctr_tuner_config_01.csv` | Journal des essais A et B (AUC et logloss de validation) |
+| `DIN_microlens_mmctr_tuner_config_01.csv` | Journal des essais A, B et C (AUC et logloss de validation) |
 
 ## 8. Pistes d'amélioration
 
-- Entraîner sur 100 % du train et sur toute la validation.
 - Répéter chaque essai avec plusieurs graines pour mesurer la variabilité de l'AUC.
+- Refaire la comparaison embeddings PCA / d'origine à 100 % du train et sur toute la validation.
 - Comparer d'autres méthodes de réduction ou de fusion que la PCA (autoencodeur, projection apprise).
 - Régler un hyperparamètre à la fois (dropout, taux d'apprentissage, taille du MLP).
 
