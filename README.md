@@ -14,6 +14,12 @@ Projet réalisé pour le challenge **Multimodal CTR Prediction** de l'atelier
 
 ---
 
+# 🏆 Résultat final : AUC de validation = 0.767062
+
+*Essai C : DIN + embeddings PCA (Task 1), 100 % du train (6 155 540 lignes), logloss de validation 0.421987.*
+
+---
+
 ## 1. Objectif
 
 Prédire la probabilité qu'un utilisateur clique sur une vidéo (CTR). Le challenge impose une
@@ -91,7 +97,6 @@ s'est déclenché à l'époque 8 pour l'essai A et à l'époque 10 pour l'essai 
 | B | 50 % | d'origine | Colab (T4) | 0.735762 | 0.442191 |
 | **C (final)** | **100 %** | **PCA (Task 1)** | **Kaggle (T4)** | **0.767062** | **0.421987** |
 
-
 ### Évolution avec la quantité de données (embeddings PCA)
 
 | Lignes d'entraînement | AUC validation |
@@ -107,7 +112,7 @@ Les premières versions utilisaient une validation plus petite : la comparaison 
 | Étape | Données et matériel | Embeddings / modèle | Résultat (AUC validation) |
 |---|---|---|---|
 | 1. Premières versions (PC, sans GPU) | 80 000 lignes de train, début du fichier | DIN, embeddings d'origine | 0.611820 |
-| | idem | DIN, embeddings PCA (Task 1) | 0.619038 (score Codabench de cette version : 0.6124) |
+| | idem | DIN, embeddings PCA (Task 1) | 0.619038 |
 | | idem | DIN + couche Transformer (non retenue) | 0.523257 |
 | 2. Colab sans GPU | ≈ 300 000 lignes (5 % du train) | DIN, embeddings PCA | 0.662024 |
 | | 20 % du train | DIN, embeddings PCA | entraînement interrompu (session Colab perdue après plusieurs heures) |
