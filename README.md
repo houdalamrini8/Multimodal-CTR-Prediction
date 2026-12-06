@@ -10,8 +10,6 @@ Projet réalisé pour le challenge **Multimodal CTR Prediction** de l'atelier
 **Auteur :** LAMRINI Houda
 **Username Codabench :** houdalamrini
 
-![Résumé graphique](results/graphical_abstract.png)
-
 ---
 
 ## 1. Objectif
@@ -25,12 +23,12 @@ approche **en cascade** : deux modèles distincts, entraînés séparément.
 | **Task 2** | Entraîner un modèle CTR qui utilise ces embeddings (figés) | Probabilité de clic (pCTR) |
 
 Une fois la Task 1 terminée, les embeddings ne sont plus modifiés pendant l'entraînement du
-modèle CTR (le « non-trainable » du schéma du challenge).
+modèle CTR.
 
 ## 2. Données
 
-Dataset **MicroLens_1M_x2** (version corrigée du dataset, sans fuite de labels), échantillonné à
-partir de MicroLens-1M : environ 1 million d'utilisateurs et 90 000 vidéos.
+Dataset **MicroLens_1M_x2** (version corrigée, sans fuite de labels), issu de MicroLens-1M :
+environ 1 million d'utilisateurs et 90 000 vidéos.
 
 | Fichier | Contenu |
 |---|---|
@@ -43,9 +41,14 @@ partir de MicroLens-1M : environ 1 million d'utilisateurs et 90 000 vidéos.
 Les données ne sont **pas** incluses dans ce dépôt (taille). Elles se téléchargent depuis la
 page Codabench de la compétition.
 
+**Échantillon utilisé pour cette version :** environ **50 % du train** (≈ 3,1 millions de lignes)
+et environ **un tiers de la validation** (≈ 114 000 lignes). Les blocs de 2 000 lignes sont pris
+régulièrement sur **tout le fichier** (et non seulement au début). Le test reste **complet**
+(343 025 lignes).
+
 ## 3. Méthode
 
-### Task 1 : embeddings multimodaux (`make_embeddings.py`)
+### Task 1 : embeddings multimodaux
 
 1. **PCA sur le texte** : embeddings BERT (768D) réduits à 64 dimensions.
 2. **PCA sur l'image** : embeddings CLIP-RN50 (1024D) réduits à 64 dimensions.
@@ -54,9 +57,8 @@ page Codabench de la compétition.
 4. **Écriture** dans la colonne `item_emb_d128` de `item_info.parquet`. La première ligne
    (padding) reste à zéro, comme l'exige le baseline.
 
-Les PCA sont calculées de façon incrémentale (`IncrementalPCA`, par lots de 4 000 vidéos) pour
-tenir dans la mémoire d'un PC sans GPU. Seule la colonne `item_emb_d128` est modifiée : les
-données, les découpages et les autres features restent identiques à ceux du baseline.
+Les PCA sont incrémentales (`IncrementalPCA`, lots de 4 000 vidéos) pour limiter la mémoire.
+Seule la colonne `item_emb_d128` est modifiée.
 
 ### Task 2 : modèle CTR (DIN, FuxiCTR 2.3.10)
 
@@ -71,118 +73,87 @@ l'historique de l'utilisateur, puis perceptron multicouche.
 | `embedding_regularizer` | **1e-5** (baseline : 1e-6) |
 | `learning_rate` | 1e-3 |
 | `batch_size` | 8192 |
-| Arrêt anticipé | patience de 3 époques sur l'AUC de validation |
+| Époques | maximum 10, arrêt anticipé (patience de 3) sur l'AUC de validation |
+| Matériel | GPU (Google Colab) |
 
-Ces deux hyperparamètres (dropout, régularisation) ont été augmentés pour limiter le
-surapprentissage observé : la perte d'entraînement baissait alors que l'AUC de validation
-stagnait. Le modèle est entraîné séparément des embeddings, avec des embeddings figés.
+Dropout et régularisation ont été augmentés pour limiter le surapprentissage. L'arrêt anticipé
+s'est déclenché à l'époque 8 pour l'essai A ; le meilleur modèle est rechargé pour l'évaluation.
 
 ## 4. Résultats
 
-### AUC de validation, même échantillon (80 000 lignes d'entraînement, 20 000 de validation)
+### AUC de validation (même échantillon, même validation pour les deux essais)
 
-| Essai | AUC validation | logloss |
-|---|---|---|
-| DIN + embeddings d'origine | 0.611820 | 0.575671 |
-| **DIN + embeddings PCA (Task 1)** | **0.619038** | 0.577889 |
-| DIN + embeddings PCA + couche Transformer (essai Task 2) | 0.523257 | 0.520465 |
-
-### Évolution avec la quantité de données (embeddings d'origine)
-
-| Lignes d'entraînement | AUC validation |
-|---|---|
-| 50 000 (baseline, paramètres d'origine) | 0.593994 |
-| 150 000 (dropout 0.3, régularisation 1e-5) | 0.641561 |
-
-Ces valeurs ne sont pas comparables entre elles : la validation n'est pas la même à chaque fois
-(10 000, 30 000 puis 20 000 lignes).
+| Essai | Embeddings | AUC validation | logloss |
+|---|---|---|---|
+| **A** | **PCA (Task 1)** | **0.737070** | 0.439714 |
+| B | d'origine | 0.735762 | 0.442191 |
 
 ### Score officiel Codabench
 
 | Soumission | AUC_Task1&2 |
 |---|---|
-| `prediction.zip` (DIN + embeddings PCA, test complet de 343 025 lignes) | **0.6124** |
+| `prediction.zip` (essai A : DIN + embeddings PCA, test complet de 343 025 lignes) | **[À COMPLÉTER]** |
 
-Le score Codabench (0.6124) est cohérent avec l'AUC de validation de ce modèle (0.619).
+### Évolution avec la quantité de données (premières versions, CPU)
+
+| Lignes d'entraînement | Embeddings | AUC validation |
+|---|---|---|
+| 80 000 | PCA | 0.619038 |
+| ≈ 300 000 (5 %) | PCA | 0.662024 |
+| ≈ 3,1 M (≈ 50 %, GPU) | PCA | 0.737070 |
+
+Ces valeurs ne sont pas strictement comparables : la taille de la validation change d'un essai à l'autre.
 
 ## 5. Analyse et limites
 
-- **Effet de la Task 1.** Les embeddings PCA donnent une AUC de validation un peu plus haute que
-  les embeddings d'origine (+0.007). Cet écart est petit et provient d'**une seule exécution** :
-  il peut être dû au hasard. On ne peut pas conclure à une supériorité nette. Le logloss est,
-  lui, légèrement meilleur avec les embeddings d'origine.
-- **Essai Transformer (Task 2).** Une couche Transformer ajoutée avant l'attention du DIN a
-  dégradé le score (0.523). Elle n'a pas été retenue. La cause n'a pas été étudiée : un
-  entraînement sur peu de données peut l'expliquer, mais ce n'est pas vérifié.
-- **Quantité de données.** Faute de GPU et de mémoire suffisante, l'entraînement porte sur
-  80 000 lignes seulement, prises au début de `train.parquet` (et non tirées au hasard dans tout
-  le fichier). Les scores seraient plus élevés avec davantage de données, comme le montre
-  l'essai à 150 000 lignes.
-- **Test complet.** Conformément à la consigne, la prédiction finale couvre l'intégralité du
-  test (343 025 lignes), quelle que soit la part des données utilisée pour l'entraînement.
+- **Effet de la quantité de données.** C'est le facteur le plus net : l'AUC de validation passe
+  de 0.62 à 0.74 quand l'entraînement passe de 80 000 lignes à environ 3,1 millions.
+- **Effet de la Task 1.** Les embeddings PCA donnent 0.7371 contre 0.7358 pour les embeddings
+  d'origine (+0.0013, logloss un peu meilleur). Chaque essai n'a été exécuté **qu'une fois** :
+  cet écart est trop petit pour conclure à une supériorité. On peut seulement dire que la PCA
+  fait au moins aussi bien.
+- **Données.** Environ la moitié du train seulement a été utilisée (limite de mémoire de Colab) ;
+  utiliser tout le train pourrait améliorer le score, sans garantie.
+- **Validation.** Seul un tiers de la validation a été utilisé.
+- **Test complet.** La prédiction finale couvre l'intégralité du test (343 025 lignes).
 - **Respect des règles du challenge.** Aucune donnée externe, un seul réseau de neurones, pas
   d'ensemble de modèles, pas d'augmentation de données, et aucune feature ajoutée : seul
   `item_emb_d128` a été modifié côté données.
 
 ## 6. Reproduction
 
-### Environnement
+Tout le pipeline est dans le notebook **`mmctr_colab.ipynb`** (Google Colab, GPU T4 recommandé).
 
-```
-python -m venv env
-env\Scripts\activate
-pip install fuxictr==2.3.10 torch pandas pyarrow numpy scikit-learn tqdm pyyaml h5py
-```
-
-Sous Windows, il peut être nécessaire d'ajouter le dossier des bibliothèques du `env` au
-`PYTHONPATH` pour que les sous-processus de FuxiCTR trouvent `fuxictr` :
-
-```
-set PYTHONPATH=D:\mmctr\env\Lib\site-packages
-```
-
-### Étapes
-
-1. Télécharger MicroLens_1M_x2 et placer les 5 fichiers `.parquet` dans
-   `data/MicroLens_1M_x2_full/`.
-2. Créer l'échantillon de travail : `python make_small.py` (train 80 000, valid 20 000, test
-   réduit à 10 000 pour l'entraînement).
-3. Sauvegarder les embeddings d'origine : copier `item_info.parquet` vers
-   `data/item_info_original.parquet`.
-4. **Task 1** : `python make_embeddings.py`
-5. **Task 2** :
-   ```
-   python run_param_tuner.py --config config/DIN_microlens_mmctr_tuner_config_01.yaml --gpu -1
-   ```
-   (`--gpu 0` si un GPU est disponible.) La configuration utilisée est dans
-   `config/DIN_microlens_mmctr_tuner_config_01.yaml`.
-6. **Prédiction sur le test complet** :
-   ```
-   copy /Y data\MicroLens_1M_x2_full\test_unlabeled.parquet data\MicroLens_1M_x2\
-   python prediction.py --config config/DIN_microlens_mmctr_tuner_config_01 --expid <experiment_id> --gpu -1
-   ```
-7. Remplacer l'en-tête du fichier `prediction.csv` par `ID,Task1&2`, puis envoyer le `.zip`
-   sur Codabench (onglet *My Submissions*, phase *Never-End Research Phase #2*).
+1. Placer les 5 fichiers `.parquet` du challenge dans `Mon Drive/mmctr_data/`.
+2. Activer le GPU : *Exécution* → *Modifier le type d'exécution* → T4.
+3. Exécuter les cellules dans l'ordre :
+   - 1 à 4 : Drive, GPU et choix de la part des données (`PART_TRAIN`), code du challenge, copie des données ;
+   - 5 : création de l'échantillon ;
+   - 6 : réglages du modèle ;
+   - 7 : **Task 1** (embeddings PCA) ;
+   - 8 : **Task 2** (entraînement du DIN) ;
+   - 9 : sauvegarde sur Drive ;
+   - 10 et 11 : prédiction sur le test complet et création de `prediction.zip` (en-tête `ID,Task1&2`) ;
+   - 12 (facultatif) : essai B avec les embeddings d'origine.
+4. Envoyer `prediction.zip` sur Codabench (*My Submissions*, phase *Never-End Research Phase #2*).
 
 ## 7. Contenu du dépôt
 
 | Élément | Rôle |
 |---|---|
-| `make_small.py` | Création de l'échantillon d'entraînement |
-| `make_embeddings.py` | Task 1 : PCA texte + image, embeddings 128D |
+| `mmctr_colab.ipynb` | Pipeline complet de cette version (échantillon, Task 1, Task 2, prédiction) |
 | `config/` | Configuration du modèle et des données |
 | `src/` | Code du modèle DIN et du chargement des données (baseline) |
 | `run_param_tuner.py`, `run_expid.py`, `prediction.py` | Entraînement et prédiction (baseline) |
-| `results/` | Résultats chiffrés et résumé graphique |
+| `make_small.py`, `make_embeddings.py` | Scripts locaux des premières versions (CPU), équivalents aux cellules 5 et 7 du notebook |
+| `results/` | Résultats chiffrés (`resultats.md`) |
 
 ## 8. Pistes d'amélioration
 
-- Entraîner sur toutes les données (GPU requis, par exemple Kaggle).
+- Entraîner sur 100 % du train et sur toute la validation.
 - Répéter chaque essai avec plusieurs graines pour mesurer la variabilité de l'AUC.
-- Comparer d'autres méthodes de réduction ou de fusion que la PCA (autoencodeur, projection
-  apprise).
-- Tester une modification plus légère du modèle que la couche Transformer, par exemple la
-  taille du MLP.
+- Comparer d'autres méthodes de réduction ou de fusion que la PCA (autoencodeur, projection apprise).
+- Régler un hyperparamètre à la fois (dropout, taux d'apprentissage, taille du MLP).
 
 ## Références
 
