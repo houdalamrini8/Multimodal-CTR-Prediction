@@ -91,6 +91,14 @@ s'est déclenché à l'époque 8 pour l'essai A et à l'époque 10 pour l'essai 
 | B | 50 % | d'origine | Colab (T4) | 0.735762 | 0.442191 |
 | **C (final)** | **100 %** | **PCA (Task 1)** | **Kaggle (T4)** | **0.767062** | **0.421987** |
 
+### Score officiel Codabench
+
+| Dernier score officiel | AUC_Task1&2 |
+|---|---|
+| `prediction.zip` (DIN + embeddings PCA, 80 000 lignes d'entraînement, test complet de 343 025 lignes) | **0.6124** |
+
+Ce score est cohérent avec l'AUC de validation de cette version (0.619).
+
 ### Évolution avec la quantité de données (embeddings PCA)
 
 | Lignes d'entraînement | AUC validation |
@@ -115,9 +123,9 @@ Les premières versions utilisaient une validation plus petite : la comparaison 
 
 Les premières versions utilisaient une validation plus petite : leur comparaison avec A, B et C n'est qu'indicative.
 
-### Fichier soumis sur Codabench
+### Fichier de prédiction de l'essai C
 
-Le fichier envoyé est `prediction.zip` (essai C), contenant `prediction.csv` avec l'en-tête `ID,Task1&2` et 343 025 lignes de données.
+Le fichier de prédiction de l'essai C est `prediction.zip` : il contient `prediction.csv` avec l'en-tête `ID,Task1&2` et 343 025 lignes de données (test complet).
 
 ## 5. Analyse et limites
 
@@ -153,13 +161,12 @@ Deux notebooks contiennent le pipeline complet, avec leurs sorties :
 
 | Élément | Rôle |
 |---|---|
+| `README.md` | Description du projet, méthode, résultats |
 | `mmctr_kaggle_100pct.ipynb` | Essai C (final) : 100 % du train, résultats affichés |
 | `mmctr_colab.ipynb` | Essais A et B : 50 % du train, résultats affichés |
-| `config/`, `src/` | Configuration du modèle et code DIN (baseline) |
-| `run_param_tuner.py`, `run_expid.py`, `prediction.py` | Entraînement et prédiction (baseline) |
-| `make_small.py`, `make_embeddings.py` | Scripts locaux des premières versions (CPU), équivalents aux cellules d'échantillonnage et de Task 1 des notebooks |
 | `results/` | Résumé graphique (`graphical_abstract.png`) et résultats chiffrés (`resultats.md`, `resultats.csv`) |
-| `DIN_microlens_mmctr_tuner_config_01.csv` | Journal des essais A, B et C (AUC et logloss de validation) |
+
+Le code du challenge (FuxiCTR, modèle DIN, scripts d'entraînement et de prédiction) n'est pas copié dans ce dépôt : les notebooks le récupèrent automatiquement avec `git clone` depuis le dépôt officiel https://github.com/reczoo/WWW2025_MMCTR_Challenge. La Task 1 (embeddings PCA) et la création de l'échantillon sont écrites directement dans les notebooks.
 
 ## 8. Pistes d'amélioration
 
