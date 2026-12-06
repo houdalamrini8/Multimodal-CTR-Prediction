@@ -1,0 +1,3 @@
+essai,embeddings,part_train,auc_validation,logloss,score_codabench
+A,PCA (Task 1),environ 50 pourcent (GPU),0.737070,0.439714,A_COMPLETER
+B,origine,environ 50 pourcent (GPU),0.735762,0.442191,non soumis
