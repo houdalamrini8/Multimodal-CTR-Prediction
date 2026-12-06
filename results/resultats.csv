@@ -1,0 +1,4 @@
+essai,part_train,lignes_train,embeddings,plateforme,auc_validation,logloss
+A,50 %,3078000,PCA,Colab,0.737070,0.439714
+B,50 %,3078000,origine,Colab,0.735762,0.442191
+C,100 %,6155540,PCA,Kaggle,0.767062,0.421987
